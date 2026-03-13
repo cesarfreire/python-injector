@@ -1,20 +1,19 @@
-import sqlite3
+import os
 
 from injector import Injector
 
-from core.entity.configuration import Configuration
-from core.entity.request_handler import RequestHandler
-from infra.di.binder import configure_for_testing, configure_for_production
-from infra.di.database_module import DatabaseModule
+from core.entity.order_processor import OrderProcessor
+from infra.modules.notification.dev_module import DevModule
+from infra.modules.notification.prod_module import ProductionModule
 
 
 def main():
-    injector = Injector([configure_for_testing, DatabaseModule()])
-    handler = injector.get(RequestHandler)
-    print(tuple(map(str, handler.get()[0])))
+    env = 'dev'
+    module = DevModule() if env == "dev" else ProductionModule()
 
-    print(injector.get(Configuration) is injector.get(Configuration))
-    print(injector.get(sqlite3.Connection) is injector.get(sqlite3.Connection))
+    injector = Injector([module])
+    processor = injector.get(OrderProcessor)
+    processor.process(123)
 
 if __name__ == "__main__":
     main()
